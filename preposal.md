@@ -10,5 +10,4 @@ None
 
 ## Do you have any questions of your own?
 
-TODO
 Does it matter if this mod already exists?
