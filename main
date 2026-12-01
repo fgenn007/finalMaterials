@@ -1,0 +1,48 @@
+from logging import root
+import tkinter as tk
+from tkinter import messagebox
+import os  
+import shutil
+
+mod_folder = "mods"
+
+class ModManager: 
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Finl3ys Mod Manager")
+        self.root.geometry("700x500")
+
+        title = tk.Label(self.root, text="Finl3ys Mod Manager", font=("Helvetica", 16), bold=True)
+        title.pack(pady=10)
+
+        self.mod_list = tk.Listbox(root)
+        self.mod_list.pack(fill=tk.BOTH, expand=True, padx=20, pady=20)
+
+        self.load_mods()
+
+        button_frame = tk.Frame(root)  
+        button_frame.pack(pady=10)
+
+        tk.Button(button_frame, text="Enable", command=self.enable_mod).grid(row=0, column=0, padx=5)
+        tk.Button(button_frame, text="Disable", command=self.disable_mod).grid(row=0, column=1, padx=5)
+        tk.Button(button_frame, text="Refresh", command=self.refresh_mods).grid(row=0, column=2, padx=5)
+
+    def load_mods(self):
+        self.mod_list.delete(0, tk.END)
+
+        if not os.path.exists(mod_folder):
+            os.makedirs(mod_folder)
+
+        for mod in os.listdir(mod_folder):
+            self.mod_list.insert(tk.END, mod)
+
+
+        self.install_button = tk.Button(self.master, text="Install Mod", command=self.install_mod)
+        self.install_button.pack(side=tk.LEFT, padx=10, pady=10)
+
+        self.uninstall_button = tk.Button(self.master, text="Uninstall Mod", command=self.uninstall_mod)
+        self.uninstall_button.pack(side=tk.RIGHT, padx=10, pady=10)
+
+        root = tk.Tk()
+        app = ModManager(root)
+        root.mainloop()
