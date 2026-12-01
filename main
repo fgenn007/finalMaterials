@@ -2,8 +2,9 @@ import tkinter as tk
 from tkinter import messagebox
 import os  
 import shutil
-
+from tkinter import filedialog
 mod_folder = "mods"
+import subprocess
 
 class ModManager: 
     def __init__(self, root):
@@ -25,6 +26,8 @@ class ModManager:
         tk.Button(button_frame, text="Enable", command=self.enable_mod).grid(row=0, column=0, padx=5)
         tk.Button(button_frame, text="Disable", command=self.disable_mod).grid(row=0, column=1, padx=5)
         tk.Button(button_frame, text="Refresh", command=self.refresh_mods).grid(row=0, column=2, padx=5)
+        tk.Button(button_frame, text="Launch Game", command=self.launch_game).grid(row=0, column=4, padx=5)
+        tk.Button(button_frame, text="Choose Game Folder", command=self.choose_game_folder).grid(row=0, column=3, padx=5)
 
     def load_mods(self):
         self.mod_list.delete(0, tk.END)
@@ -44,6 +47,12 @@ class ModManager:
 
         mod_name = self.mod_list.get(selected)
 
+        source = os.path.join(mod_folder, mod_name)
+
+        destination = os.path.join(self.game_folder, 'dropzone')
+
+        shutil.copytree(source, destination, dirs_exist_ok=True)
+
         messagebox.showinfo("Active", f"Mod '{mod_name}' has been enabled.")
 
     def disable_mod(self):
@@ -55,11 +64,29 @@ class ModManager:
 
         mod_name = self.mod_list.get(selected)
 
+        source = os.path.join(mod_folder, mod_name)
+
         messagebox.showinfo("Inactive", f"Mod '{mod_name}' has been disabled.")
 
     def refresh_mods(self):
         self.load_mods()
         messagebox.showinfo("Refreshed", "All mods have been refreshed.")
+
+    def choose_game_folder(self):
+        folder = filedialog.askdirectory(title="Select Just Cause 3 Root Folder")
+        
+        self.game_folder = folder
+
+    def launch_game(self):
+
+       exe = os.path.join(self.game_folder, "JustCause3.exe")
+
+       subprocess.Popen(exe)
+
+       
+
+    
+       
 
 
 
