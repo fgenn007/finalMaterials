@@ -5,6 +5,7 @@ import shutil
 from tkinter import filedialog
 import subprocess
 import zipfile
+import webbrowser
 
 mod_folder = "mods"
 
@@ -29,12 +30,13 @@ class ModManager:
         button_frame = tk.Frame(root, bg="#1e1e1e")  
         button_frame.pack(pady=10)
 
-        tk.Button(button_frame, text="Enable", command=self.enable_mod).grid(row=0, column=2, padx=5)
-        tk.Button(button_frame, text="Remove All Mods", command=self.disable_mod).grid(row=0, column=5, padx=5)
-        tk.Button(button_frame, text="Refresh", command=self.refresh_mods).grid(row=0, column=3, padx=5)
-        tk.Button(button_frame, text="Launch Game", command=self.launch_game).grid(row=0, column=4, padx=5)
+        tk.Button(button_frame, text="Enable", command=self.enable_mod).grid(row=0, column=3, padx=5)
+        tk.Button(button_frame, text="Remove All Mods", command=self.disable_mod).grid(row=0, column=6, padx=5)
+        tk.Button(button_frame, text="Refresh", command=self.refresh_mods).grid(row=0, column=4, padx=5)
+        tk.Button(button_frame, text="Launch Game", command=self.launch_game).grid(row=0, column=5, padx=5)
         tk.Button(button_frame, text="Choose Game Folder", command=self.choose_game_folder).grid(row=0, column=0, padx=5)
         tk.Button(button_frame, text="Import Mod", command=self.install_mod).grid(row=0, column=1, padx=5)
+        tk.Button(button_frame, text="Copy To Use Mods", command=self.copy_launch_options).grid(row=0, column=2, padx=5)
 
     def load_mods(self):
         self.mod_list.delete(0, tk.END)
@@ -58,7 +60,7 @@ class ModManager:
 
         mod_name = self.mod_list.get(selected)
 
-        source = os.path.join(mod_folder, mod_name)
+        source = os.path.join(mod_folder, mod_name, 'dropzone')
 
         destination = os.path.join(self.game_folder, 'dropzone')
 
@@ -99,10 +101,9 @@ class ModManager:
 
             messagebox.showinfo("Folder Found", f"Game folder set to: {self.game_folder}")
 
-    def launch_game(self): 
-       exe = os.path.join(self.game_folder, "JustCause3.exe")
-
-       subprocess.Popen([exe], cwd=self.game_folder,shell=False)
+    def launch_game(self):
+        webbrowser.open("steam://rungameid/225540")
+       
 
     def install_mod(self):
         mod_file = filedialog.askopenfilename(title="Select Mod File", filetypes=[("Zip Files", "*.zip")])
@@ -114,23 +115,22 @@ class ModManager:
 
         newName = os.path.join(mod_folder, name)
 
+        os.makedirs(newName, exist_ok=True)
+
         with zipfile.ZipFile(mod_file, 'r') as zip_ref:
-            zip_ref.extractall(mod_folder)
+            zip_ref.extractall(newName)
 
         self.load_mods()
         messagebox.showinfo("Completed", f"'{os.path.basename(mod_file)}' has been installed.")
+   
 
-    def create_steam_shortcut(self):
-        try:
-        
-            steam_appid_path = os.path.join(self.game_folder, "steam_appid.txt")
+    def copy_launch_options(self):
+        options = '--vfs-fs dropzone --vfs-archive patch_win64 --vfs-archive archives_win64 --vfs-archive dlc_win64 --vfs-fs'
 
+        self.root.clipboard_clear()
+        self.root.clipboard_append(options)
 
-            with open(steam_appid_path, 'w') as f:
-                f.write("225540")
-
-        except Exception as e:
-            print(e)        
+    
         
 
         
