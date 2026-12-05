@@ -1,0 +1,10 @@
+mods/*
+!mods/.gitkeep
+
+__pycache__/
+*.pyc
+
+build/
+dist/
+
+*.spec
